@@ -23,13 +23,47 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Package extension files
+      - name: Package standard Manifest V3 extension
         shell: bash
         run: |
           set -euo pipefail
           zip -r "$RUNNER_TEMP/andOS.zip" . \
-            -x "./.git/*" "./.github/*" "./andOS.zip"
+            -x "./.git/*" "./.github/*" "./andOS.zip" "./accounts.zip" "./andOS-Titanium-MV2.zip"
           test -s "$RUNNER_TEMP/andOS.zip"
+
+      - name: Build Titanium-compatible Manifest V2 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE_DIR="$RUNNER_TEMP/andOS-titanium"
+          mkdir -p "$PACKAGE_DIR"
+          rsync -a ./ "$PACKAGE_DIR/" \
+            --exclude ".git/" \
+            --exclude ".github/" \
+            --exclude "accounts.zip" \
+            --exclude "andOS.zip" \
+            --exclude "andOS-Titanium-MV2.zip"
+          python3 - "$PACKAGE_DIR/manifest.json" <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          path = pathlib.Path(sys.argv[1])
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          manifest["manifest_version"] = 2
+          permissions = list(manifest.get("permissions", []))
+          for permission in manifest.pop("host_permissions", []):
+              if permission not in permissions:
+                  permissions.append(permission)
+          manifest["permissions"] = permissions
+          path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+          if manifest["manifest_version"] != 2:
+              raise SystemExit("Titanium manifest conversion failed")
+          PY
+          test -f "$PACKAGE_DIR/manifest.json"
+          python3 -m json.tool "$PACKAGE_DIR/manifest.json" >/dev/null
+          (cd "$PACKAGE_DIR" && zip -qr "$RUNNER_TEMP/andOS-Titanium-MV2.zip" .)
+          test -s "$RUNNER_TEMP/andOS-Titanium-MV2.zip"
 
       - name: Choose release tag
         id: release
@@ -52,9 +86,14 @@ jobs:
           tag_name: ${{ steps.release.outputs.tag }}
           name: andOS ${{ steps.release.outputs.tag }}
           body: |
-            Automated andOS extension package.
+            Automated andOS extension packages.
 
-            Download **andOS.zip** and extract it to install the extension in a compatible browser.
-          files: ${{ runner.temp }}/andOS.zip
+            - **andOS.zip** — standard Manifest V3 build.
+            - **andOS-Titanium-MV2.zip** — Manifest V2 build for Titanium Browser on Android.
+
+            Download the package matching your browser.
+          files: |
+            ${{ runner.temp }}/andOS.zip
+            ${{ runner.temp }}/andOS-Titanium-MV2.zip
           generate_release_notes: true
           fail_on_unmatched_files: true

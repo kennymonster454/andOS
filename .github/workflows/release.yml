@@ -35,9 +35,9 @@ jobs:
         id: release
         shell: bash
         env:
-          INPUT_TAG: \${{ inputs.tag_name }}
-          REF_NAME: \${{ github.ref_name }}
-          EVENT_NAME: \${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             TAG="$INPUT_TAG"
@@ -49,12 +49,12 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: \${{ steps.release.outputs.tag }}
-          name: andOS \${{ steps.release.outputs.tag }}
+          tag_name: ${{ steps.release.outputs.tag }}
+          name: andOS ${{ steps.release.outputs.tag }}
           body: |
             Automated andOS extension package.
 
             Download **andOS.zip** and extract it to install the extension in a compatible browser.
-          files: \${{ runner.temp }}/andOS.zip
+          files: ${{ runner.temp }}/andOS.zip
           generate_release_notes: true
           fail_on_unmatched_files: true

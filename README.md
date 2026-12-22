@@ -1,18 +1,28 @@
 # andOS
 
-andOS is a desktop-style new-tab experience based on the open-source BrowOS project by Allysun. It keeps the original app/window system and adds a mobile-first layout, account sign-in, and a startup update check.
+andOS is a desktop-style new-tab experience based on the open-source BrowOS project by Allysun. It keeps the original app/window system and adds a mobile-first layout, account sign-in, account requests by email, and a startup update check.
 
-## Account archive
+## Account requests and sign-in
 
-andOS downloads `accounts.zip` from this repository. The archive must contain an `accounts.json` file at its root. Use a password-protected ZIP with the password `password`.
+The sign-in screen downloads `accounts.zip` from this repository. The password-protected ZIP contains `accounts.json` at its root and currently starts with an empty account list. The ZIP password is `password`.
 
-Example `accounts.json`:
+People who need an account can enter an account name and age on the sign-in screen and choose **Email account request**. Their email app opens a pre-filled message addressed to `lewskenny@gmail.com`. The request is sent by the user; andOS does not read Gmail or automatically create accounts. The repository owner reviews the request, creates the account record, and updates `accounts.zip`. The user is then able to sign in with the issued andOS-only password.
+
+Example account record:
 
 ```json
-{ "accounts": [{ "username": "demo", "password": "change-this-example-password" }] }
+{
+  "accounts": [
+    {
+      "username": "example",
+      "password": "andOS-only-fake-password",
+      "age": 14
+    }
+  ]
+}
 ```
 
-The extension checks the supplied account name and password against this archive. Do not put real or sensitive passwords in a public GitHub repository. The ZIP password is included in the extension and can be recovered by anyone who inspects it; this is only suitable for test accounts, not private account security.
+Do not use real passwords. The ZIP password is included in the extension source and can be recovered by anyone inspecting it, so this archive is suitable only for fictional/test accounts and is not a secure place for sensitive personal information.
 
 ## Updates
 

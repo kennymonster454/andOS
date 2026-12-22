@@ -1,14 +1,19 @@
-// andOS account sign-in and startup update check
+// andOS account sign-in, account requests, and startup update check
 const ANDOS_ACCOUNT_ARCHIVE = "https://raw.githubusercontent.com/kennymonster454/andOS/main/accounts.zip";
 const ANDOS_ACCOUNT_ZIP_PASSWORD = "password";
 const ANDOS_VERSION_URL = "https://raw.githubusercontent.com/kennymonster454/andOS/main/version.json";
 const ANDOS_RELEASES_URL = "https://github.com/kennymonster454/andOS/releases";
+const ANDOS_ACCOUNT_REQUEST_EMAIL = "lewskenny@gmail.com";
 const authScreen=document.getElementById("andosAuth");
 const authForm=document.getElementById("andosLoginForm");
 const authName=document.getElementById("andosAccountName");
 const authPassword=document.getElementById("andosAccountPassword");
 const authStatus=document.getElementById("andosAuthStatus");
 const authButton=document.getElementById("andosLoginButton");
+const requestForm=document.getElementById("andosRequestForm");
+const requestName=document.getElementById("andosRequestName");
+const requestAge=document.getElementById("andosRequestAge");
+const requestStatus=document.getElementById("andosRequestStatus");
 document.getElementById("andosAuthVersion").textContent="v"+chrome.runtime.getManifest().version;
 let andosAccounts=[];
 let accountsReady=false;
@@ -66,7 +71,27 @@ authForm.addEventListener("submit",async event=>{
  await checkAndosUpdate();
  setTimeout(showAndosDesktop,700);
 });
+requestForm.addEventListener("submit",event=>{
+ event.preventDefault();
+ const username=requestName.value.trim();
+ const age=Number(requestAge.value);
+ if(!username||!Number.isInteger(age)||age<1||age>120){
+  requestStatus.textContent="Enter an account name and a valid age.";
+  return;
+ }
+ const subject="andOS account request: "+username;
+ const body=[
+  "Please create an andOS account.",
+  "",
+  "Requested account name: "+username,
+  "Age for the andOS account: "+age,
+  "",
+  "Please create a fake andOS-only password and send me the sign-in details."
+ ].join("\n");
+ requestStatus.textContent="Opening your email app to send the request…";
+ window.location.href="mailto:"+ANDOS_ACCOUNT_REQUEST_EMAIL+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+});
 (async function startAndos(){
- try{await loadAndosAccounts();setAuthStatus("Ready. Sign in to continue.","success");authButton.disabled=false;}
- catch(error){setAuthStatus("Couldn't load accounts. Upload accounts.zip to the andOS GitHub repository to enable sign-in.","error");authButton.disabled=true;}
+ try{await loadAndosAccounts();setAuthStatus("Ready. Sign in or request an account below.","success");authButton.disabled=false;}
+ catch(error){setAuthStatus("Couldn't load the account archive. Try again later.","error");authButton.disabled=true;}
 })();

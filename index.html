@@ -39,6 +39,15 @@
    <button class="andos-login-button" id="andosLoginButton" type="submit" disabled>Sign in</button>
   </form>
   <div class="andos-auth-status" id="andosAuthStatus" role="status" aria-live="polite">Loading account service…</div>
+  <div class="andos-request-divider">Need an account?</div>
+  <form id="andosRequestForm" class="andos-request-form">
+   <label for="andosRequestName">Choose an account name</label>
+   <input id="andosRequestName" name="requestName" maxlength="48" required placeholder="Account name">
+   <label for="andosRequestAge">Age for the andOS account</label>
+   <input id="andosRequestAge" name="requestAge" type="number" min="1" max="120" step="1" required placeholder="Age">
+   <button class="andos-request-button" type="submit">Email account request</button>
+   <div class="andos-request-status" id="andosRequestStatus" role="status" aria-live="polite">Your email app will open with the request addressed to lewskenny@gmail.com. Don't include any existing passwords.</div>
+  </form>
   <div class="andos-auth-footer">andOS <span id="andosAuthVersion"></span></div>
  </div>
 </section>
